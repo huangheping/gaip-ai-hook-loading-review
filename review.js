@@ -3,22 +3,20 @@
   const title = '保障规划入门';
   const questions = ['这门课主要讲什么？', '这门课适合哪些学习者？', '学完后可以掌握哪些知识？'];
   const catAsset = './src/components/ai-hook/assets/';
+  const catSettings = {
+    loadingPresentation: 'cat',
+    loadingStatusAppearance: 'question-row',
+    expandLoadingPanel: true,
+    loadingArtwork: {
+      animatedSrc: catAsset + 'loading-cat-typing.webp?v=b13b1e40a5eb',
+      stillSrc: catAsset + 'loading-cat-typing-still.webp?v=529f8f3b4d9f',
+    },
+  };
   const versions = {
     long: {name: '光带', settings: {loadingPresentation: 'progress'}},
     agent: {name: 'Agent 点阵', settings: {loadingPresentation: 'agent'}},
-    cat: {
-      name: '打字猫',
-      settings: {
-        loadingPresentation: 'cat',
-        loadingStatusAppearance: 'question-row',
-        showLoadingTips: false,
-        expandLoadingPanel: true,
-        loadingArtwork: {
-          animatedSrc: catAsset + 'loading-cat-typing.webp?v=b13b1e40a5eb',
-          stillSrc: catAsset + 'loading-cat-typing-still.webp?v=529f8f3b4d9f',
-        },
-      },
-    },
+    cat: {name: '打字猫', settings: {...catSettings, showLoadingTips: false}},
+    'cat-tips': {name: '打字猫 + Tips', settings: {...catSettings, loadingTipsPresentation: 'typing'}},
   };
 
   const demoFeedback = document.getElementById('demo-feedback');

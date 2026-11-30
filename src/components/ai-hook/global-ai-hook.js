@@ -7,13 +7,17 @@
   var recommendationSequence = 0;
   var loadingTipIntervalMs = 2000;
   var loadingShimmerRepeatMs = [5000, 11000];
-  var loadingTips = [
-    'Tips: “点选推荐问题后，可以快速问AI～”',
-    'Tips: “从这里提问，我能带上你正在看的内容”',
-    'Tips: “可以在同一对话里继续追问哦～”',
-    'Tips: “也可以在 AI 对话里输入自己的问题”',
-    'Tips: “我可能知道你想问的～”'
+  var loadingTipMessages = [
+    '点选推荐问题后，可以快速问AI～',
+    '从这里提问，我能带上你正在看的内容',
+    '可以在同一对话里继续追问哦～',
+    '也可以在 AI 对话里输入自己的问题',
+    '我可能知道你想问的～'
   ];
+  var loadingTips = loadingTipMessages.map(function (message) { return 'Tips: “' + message + '”'; });
+  var typedLoadingTips = loadingTipMessages.concat('也可以请 AI 用更简单的话解释');
+  var loadingTipTypingMs = 800;
+  var loadingTipFadeMs = 150;
   var own = Object.prototype.hasOwnProperty;
   function buttonNode(node) {
     if (!node || node.nodeType !== 1 || node.tagName.toLowerCase() !== 'button') throw new TypeError('AI hook requires a native button');
@@ -278,46 +282,66 @@
     entry.expansion.cancel();
     entry.expansion = null;
   }
-  function positionRecommendation(entry, button) {
+  function positionRecommendation(entry, button, waiting) {
     stopRecommendationExpansion(entry);
     var rect = button.getBoundingClientRect();
+    var viewport = entry.viewport;
+    var frame = viewport.getBoundingClientRect();
     var margin = 12;
-    if (entry.readyBounds) {
-      var waitingBounds = entry.readyBounds;
-      var above = waitingBounds.bottom <= rect.top;
-      var expandUp = above && entry.expandLoadingPanel;
-      var bottom = above ? waitingBounds.bottom : window.innerHeight - margin;
-      var topLimit = expandUp ? margin : waitingBounds.top;
-      entry.panel.style.maxHeight = Math.max(0, bottom - topLimit) + 'px';
-      if (expandUp) {
-        entry.panel.style.top = Math.max(margin, bottom - entry.panel.getBoundingClientRect().height) + 'px';
-      }
-      return;
-    }
-    var width = Math.min(352, Math.max(0, window.innerWidth - margin * 2));
-    var maxHeight = Math.max(0, window.innerHeight - margin * 2);
-    entry.panel.style.width = width + 'px';
-    // Constrain before measuring so long question lists scroll inside the visible panel.
-    entry.panel.style.maxHeight = maxHeight + 'px';
-    var height = Math.min(entry.panel.getBoundingClientRect().height, maxHeight);
-    var left = Math.min(Math.max(margin, rect.left), Math.max(margin, window.innerWidth - width - margin));
-    var top = rect.bottom + 8;
-    if (top + height > window.innerHeight - margin) top = rect.top - height - 8;
-    // The anchor may be offscreen after scrolling or a viewport resize; flipping alone is insufficient.
-    top = Math.min(Math.max(margin, top), Math.max(margin, window.innerHeight - margin - height));
-    entry.panel.style.left = left + 'px';
-    entry.panel.style.top = top + 'px';
-  }
-  function animateRecommendationExpansion(entry) {
+    var leftLimit = Math.max(0, -frame.left) + margin;
+    var topLimit = Math.max(0, -frame.top) + margin;
+    var right = Math.min(frame.width || window.innerWidth, window.innerWidth - frame.left) - margin;
+    var bottom = Math.min(frame.height || window.innerHeight, window.innerHeight - frame.top) - margin;
     var panel = entry.panel;
-    if (typeof panel.animate !== 'function' ||
+    var width = Math.min(352, Math.max(0, right - leftLimit));
+    panel.style.width = width + 'px';
+
+    // Keep the card at its intrinsic height; only the viewport scrolls when the full card cannot fit.
+    var height = panel.getBoundingClientRect().height;
+    var maxTop = bottom - height;
+    var overflow = maxTop < topLimit;
+    var wasOverflow = viewport.hasAttribute('data-overflow');
+    viewport.toggleAttribute('data-overflow', overflow);
+    if (overflow && viewport.clientWidth > 0) {
+      right = Math.min(right, viewport.clientWidth - margin);
+      width = Math.min(width, Math.max(0, right - leftLimit));
+      panel.style.width = width + 'px';
+    }
+
+    var top = topLimit;
+    if (overflow) {
+      // Keep the visible opening position when the result needs to scroll as a whole.
+      var previousTop = waiting ? waiting.top - frame.top : wasOverflow ? parseFloat(panel.style.top) : topLimit;
+      top = Math.min(Math.max(topLimit, previousTop), Math.max(topLimit, bottom - 48));
+    } else {
+      var below = rect.bottom + 8 - frame.top;
+      var above = rect.top - height - 8 - frame.top;
+      var preferAbove = entry.preferAbove === true;
+      top = preferAbove ? above : below;
+      if (waiting) top = (preferAbove ? waiting.bottom - height : waiting.top) - frame.top;
+      if (!waiting && entry.preferAbove === null && (below < topLimit || below > maxTop) &&
+          above >= topLimit && above <= maxTop) {
+        preferAbove = true;
+        top = above;
+      }
+      // Once open, results expand from the same edge and only shift to fit the viewport.
+      top = Math.min(Math.max(topLimit, top), maxTop);
+      entry.preferAbove = preferAbove;
+    }
+    panel.style.left = Math.min(Math.max(leftLimit, rect.left - frame.left), Math.max(leftLimit, right - width)) + 'px';
+    panel.style.top = top + 'px';
+  }
+  function animateRecommendationExpansion(entry, waiting) {
+    var panel = entry.panel;
+    if (!waiting || entry.viewport.hasAttribute('data-overflow') || typeof panel.animate !== 'function' ||
         (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-    var waiting = entry.readyBounds;
     var ready = panel.getBoundingClientRect();
-    if (ready.height <= waiting.height) return;
+    var moved = Math.abs(ready.top - waiting.top) > .5;
+    if (!moved && (!entry.expandLoadingPanel || ready.height <= waiting.height)) return;
+    var origin = entry.viewport.getBoundingClientRect().top;
     entry.expansion = panel.animate([
-      {height:waiting.height + 'px', top:waiting.top + 'px', overflowY:'hidden'},
-      {height:ready.height + 'px', top:ready.top + 'px', overflowY:'hidden'}
+      {height:waiting.height + 'px', top:(waiting.top - origin) + 'px'},
+      {height:ready.height + 'px', top:(ready.top - origin) + 'px'}
     ], {duration:180, easing:'ease-out'});
     entry.expansion.onfinish = function () { entry.expansion = null; };
   }
@@ -375,8 +399,8 @@
       window.removeEventListener('resize', entry.onMove);
       entry.observer.disconnect();
       if (entry.hostDialog) entry.hostDialog.removeEventListener('close', entry.onHostClose);
-      if (entry.topLayer) { try { entry.panel.hidePopover(); } catch (_) {} }
-      entry.panel.remove();
+      if (entry.topLayer) { try { entry.viewport.hidePopover(); } catch (_) {} }
+      entry.viewport.remove();
       ownAttribute('aria-expanded', 'false');
       ownAttribute('aria-controls', null);
       if (activeRecommendation === handle) activeRecommendation = null;
@@ -431,10 +455,13 @@
       var useAgent = presentation === 'agent';
       var useCat = presentation === 'cat';
       var useQuestionRow = useCat && handle.options.loadingStatusAppearance === 'question-row';
+      var useTypingTips = useQuestionRow && handle.options.loadingTipsPresentation === 'typing';
       var useFeedback = useAgent || useCat || presentation === 'progress';
       var minLoadingMs = useFeedback ? 0 : handle.options.minLoadingMs;
       var loading = asynchronous || minLoadingMs > 0;
+      var viewport = node('div', 'gaip-ai-hook-popover-viewport');
       var panel = node('section', 'gaip-ai-hook-popover');
+      viewport.appendChild(panel);
       var id = 'gaip-ai-hook-popover-' + (++recommendationSequence);
       var heading = node('h3', 'gaip-ai-hook-popover__title');
       var list = node('div', 'gaip-ai-hook-popover__questions');
@@ -443,8 +470,8 @@
       var loadingFeedback = useFeedback && loading ? node('div', 'gaip-ai-hook-popover__loading-feedback') : null;
       var tipWindow = loadingFeedback && handle.options.showLoadingTips !== false
         ? node('div', 'gaip-ai-hook-popover__loading-tips') : null;
-      var entry = {panel:panel, content:null, buttons:[], status:status, loading:loading, loadingTimer:null, tipTimer:null,
-        shimmerTimers:[], loadingOrb:null, loadingArtwork:null, pending:false, error:'', closed:false, topLayer:false, readyBounds:null,
+      var entry = {viewport:viewport, panel:panel, content:null, buttons:[], status:status, loading:loading, loadingTimer:null, tipTimer:null,
+        shimmerTimers:[], loadingOrb:null, loadingArtwork:null, pending:false, error:'', closed:false, topLayer:false, preferAbove:null,
         expandLoadingPanel:handle.options.expandLoadingPanel === true, expansion:null};
       panel.id = id; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'false');
       panel.setAttribute('aria-labelledby', id + '-title');
@@ -470,6 +497,10 @@
         }
         if (tipWindow) {
           tipWindow.setAttribute('aria-live', 'off');
+          if (useTypingTips) {
+            panel.setAttribute('data-loading-tips-presentation', 'typing');
+            tipWindow.classList.add('gaip-ai-hook-popover__loading-tips--typing');
+          }
           loadingFeedback.appendChild(tipWindow);
         }
       }
@@ -507,7 +538,7 @@
       function showQuestions(nextContent, restoreQuestionFocus) {
         if (entry.closed || (handle.entry && handle.entry !== entry)) return;
         var hadPanelFocus = panel.contains(document.activeElement);
-        if (loadingFeedback) entry.readyBounds = panel.getBoundingClientRect();
+        var waiting = loadingFeedback && !viewport.hasAttribute('data-overflow') ? panel.getBoundingClientRect() : null;
         finishLoadingState();
         entry.content = nextContent;
         heading.textContent = nextContent.title; heading.title = nextContent.title;
@@ -524,8 +555,8 @@
         status.textContent = ''; status.hidden = true; status.removeAttribute('data-state');
         if (loadingFeedback) list.classList.add('is-entering');
         if (handle.entry === entry) {
-          positionRecommendation(entry, button);
-        if (entry.expandLoadingPanel && entry.readyBounds) animateRecommendationExpansion(entry);
+          positionRecommendation(entry, button, waiting);
+          animateRecommendationExpansion(entry, waiting);
           if (restoreQuestionFocus && hadPanelFocus) entry.buttons[0].focus({preventScroll:true});
         }
       }
@@ -560,7 +591,54 @@
         } else heading.textContent = '推荐问题';
         positionRecommendation(entry, button);
       }
+      function startTypingTips() {
+        var label = node('span', 'gaip-ai-hook-popover__loading-tip-label', 'Tips:');
+        var body = node('span', 'gaip-ai-hook-popover__loading-tip-typed');
+        var accessible = node('span', 'gaip-ai-hook-popover__loading-tip-accessible');
+        body.setAttribute('aria-hidden', 'true');
+        tipWindow.replaceChildren(label, body, accessible);
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          body.textContent = accessible.textContent = typedLoadingTips[0];
+          return;
+        }
+        var tipIndex = 0;
+        function showTip() {
+          var message = typedLoadingTips[tipIndex];
+          var position = 0;
+          body.classList.remove('is-fading');
+          body.textContent = '';
+          accessible.textContent = message;
+
+          function scheduleCharacter() {
+            // Round the cumulative time to keep each completed line on the same cadence.
+            var now = Math.round(loadingTipTypingMs * position / message.length);
+            var next = Math.round(loadingTipTypingMs * (position + 1) / message.length);
+            entry.tipTimer = window.setTimeout(typeCharacter, next - now);
+          }
+          function typeCharacter() {
+            position += 1;
+            body.textContent = message.slice(0, position);
+            if (position < message.length) {
+              scheduleCharacter();
+              return;
+            }
+            if (handle.options.rotateLoadingTips === false) return;
+            entry.tipTimer = window.setTimeout(fadeTip, loadingTipIntervalMs - loadingTipTypingMs - loadingTipFadeMs);
+          }
+          function fadeTip() {
+            body.classList.add('is-fading');
+            tipIndex = (tipIndex + 1) % typedLoadingTips.length;
+            entry.tipTimer = window.setTimeout(showTip, loadingTipFadeMs);
+          }
+          scheduleCharacter();
+        }
+        showTip();
+      }
       function startTips() {
+        if (useTypingTips) {
+          startTypingTips();
+          return;
+        }
         var tipIndex = 0;
         var currentTip = node('span', 'gaip-ai-hook-popover__loading-tip', loadingTips[tipIndex]);
         tipWindow.replaceChildren(currentTip);
@@ -629,23 +707,25 @@
           });
         }
       } else showQuestions(content, false);
-      entry.topLayer = typeof panel.showPopover === 'function';
-      if (entry.topLayer) panel.setAttribute('popover', 'manual');
-      (button.closest('dialog') || document.body).appendChild(panel);
+      entry.topLayer = typeof viewport.showPopover === 'function';
+      if (entry.topLayer) viewport.setAttribute('popover', 'manual');
+      (button.closest('dialog') || document.body).appendChild(viewport);
       if (entry.topLayer) {
-        try { panel.showPopover(); }
-        catch (_) { entry.topLayer = false; panel.removeAttribute('popover'); }
+        try { viewport.showPopover(); }
+        catch (_) { entry.topLayer = false; viewport.removeAttribute('popover'); }
       }
       handle.entry = entry; activeRecommendation = handle;
       ownAttribute('aria-haspopup', 'dialog'); ownAttribute('aria-expanded', 'true'); ownAttribute('aria-controls', id);
-      entry.onOutside = function (event) { if (!panel.contains(event.target) && !button.contains(event.target)) close(true); };
+      entry.onOutside = function (event) {
+        if (event.target !== viewport && !panel.contains(event.target) && !button.contains(event.target)) close(true);
+      };
       entry.onKeyDown = function (event) {
         if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(true); }
       };
       entry.onMove = function (event) {
         if (unavailable()) { close(false); return; }
-        if (loadingFeedback && event.target === panel) return;
-        entry.readyBounds = null;
+        if (event.target === viewport) return;
+        entry.preferAbove = null;
         positionRecommendation(entry, button);
       };
       entry.observer = new MutationObserver(function (changes) {

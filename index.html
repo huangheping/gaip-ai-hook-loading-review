@@ -7,18 +7,18 @@
   <title>AI 挂点等待体验评选</title>
   <link rel="stylesheet" href="./src/shared/styles/gaip-colors.css">
   <link rel="stylesheet" href="./src/shared/styles/global-font.css">
-  <link rel="stylesheet" href="./src/components/ai-hook/global-ai-hook.css?v=29b2551e0698">
-  <link rel="stylesheet" href="./src/components/ai-hook/ai-hook-data-lines.css?v=97bd7d978cb0">
-  <link rel="stylesheet" href="./review.css">
+  <link rel="stylesheet" href="./src/components/ai-hook/global-ai-hook.css?v=81a317cf7522">
+  <link rel="stylesheet" href="./src/components/ai-hook/ai-hook-data-lines.css?v=7cb3a9d743a1">
+  <link rel="stylesheet" href="./review.css?v=ffec3716e07f">
   <script defer src="./src/components/thinking-orbs/thinking-orbs.js"></script>
-  <script defer src="./src/components/ai-hook/global-ai-hook.js?v=7dd98476540a"></script>
-  <script defer src="./review.js"></script>
+  <script defer src="./src/components/ai-hook/global-ai-hook.js?v=3759fb942cbe"></script>
+  <script defer src="./review.js?v=5c62facfc65e"></script>
 </head>
 <body>
   <main class="review">
     <header class="review-heading">
       <h1>AI 挂点等待体验评选</h1>
-      <p>三种方案都模拟同一组推荐问题约 12 秒的等待。体验后，选一个你更喜欢的版本。</p>
+      <p>四种方案都模拟同一组推荐问题约 12 秒的等待。体验后，选一个你更喜欢的版本。</p>
     </header>
 
     <form class="review-form">
@@ -56,6 +56,17 @@
             <label class="review-choice">
               <input type="radio" name="preference" value="cat">
               <span>选择打字猫</span>
+            </label>
+          </article>
+          <article class="review-card" data-variant="cat-tips">
+            <header class="review-card-heading">
+              <h2>打字猫 + Tips</h2>
+              <p>打字猫和流线陪伴等待，六条 Tips 依次逐字出现。</p>
+            </header>
+            <div class="review-stage" data-demo-slot="cat-tips"></div>
+            <label class="review-choice">
+              <input type="radio" name="preference" value="cat-tips">
+              <span>选择打字猫 + Tips</span>
             </label>
           </article>
         </div>

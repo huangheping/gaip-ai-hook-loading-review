@@ -199,15 +199,33 @@
   font-weight: 500;
   font-display: swap;
 }
-.gaip-ai-hook-popover {
+.gaip-ai-hook-popover-viewport {
   position: fixed;
-  inset: auto;
+  inset: 0;
   z-index: 14020;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  color: inherit;
+  pointer-events: none;
+}
+.gaip-ai-hook-popover-viewport[data-overflow] {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.gaip-ai-hook-popover {
+  position: absolute;
+  inset: auto;
   box-sizing: border-box;
-  max-height: calc(100vh - 24px);
   margin: 0;
   padding: 16px;
-  overflow-y: auto;
+  overflow: hidden;
+  overflow: clip;
+  pointer-events: auto;
   isolation: isolate;
   border: 1px solid transparent;
   border-radius: 12px;
@@ -217,7 +235,7 @@
   box-shadow: 0 8px 32px rgb(47 54 64 / 16%);
   font-family: inherit;
 }
-.gaip-ai-hook-popover::backdrop { background: transparent; pointer-events: none; }
+.gaip-ai-hook-popover-viewport::backdrop { background: transparent; pointer-events: none; }
 .gaip-ai-hook-popover::before {
   content: "";
   position: absolute;

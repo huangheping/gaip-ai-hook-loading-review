@@ -66,6 +66,79 @@
   display: inline-flex;
 }
 
+.gaip-ai-hook-popover[data-loading-tips-presentation="typing"] :is(.gaip-ai-hook-popover__cat-status-prefix, .gaip-ai-hook-popover__cat-status-suffix) {
+  animation: none;
+}
+
+.gaip-ai-hook-popover[data-loading-tips-presentation="typing"] .gaip-ai-hook-popover__loading-tips--typing {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 51px;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  display: block;
+  width: calc(100% - 142px);
+  min-height: 36px;
+  margin: 0;
+  padding-inline-start: 13px;
+  overflow: visible;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.gaip-ai-hook-popover__loading-tips--typing .gaip-ai-hook-popover__loading-tip-label {
+  --gaip-global-font-weight: 700;
+  margin-inline-end: .35em;
+  font-weight: 700;
+}
+
+.gaip-ai-hook-popover__loading-tips--typing .gaip-ai-hook-popover__loading-tip-accessible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 320px) and (max-width: 356px) {
+  .gaip-ai-hook-popover[data-loading-tips-presentation="typing"] .gaip-ai-hook-popover__loading-tips--typing {
+    width: calc(100% - 120px);
+    font-size: 12px;
+  }
+
+  .gaip-ai-hook-popover[data-loading-tips-presentation="typing"] .gaip-ai-hook-popover__cat-artwork:not([hidden])::before {
+    inset-inline: auto -20px;
+    width: 116px;
+    transform: none;
+  }
+}
+
+@media (max-width: 319px) {
+  /* With less room beside the artwork, give the copy the whole row. */
+  .gaip-ai-hook-popover[data-loading-presentation="cat"][data-loading-tips-presentation="typing"] .gaip-ai-hook-popover__loading-status-row {
+    min-height: 142px;
+  }
+
+  .gaip-ai-hook-popover[data-loading-tips-presentation="typing"] .gaip-ai-hook-popover__cat-artwork > img {
+    transform: translateY(6px);
+  }
+
+  .gaip-ai-hook-popover[data-loading-tips-presentation="typing"] .gaip-ai-hook-popover__cat-artwork:not([hidden])::before {
+    bottom: 5px;
+  }
+
+  .gaip-ai-hook-popover[data-loading-tips-presentation="typing"] .gaip-ai-hook-popover__loading-tips--typing {
+    inset-block-start: 48px;
+    width: 100%;
+    min-height: 34px;
+    padding-inline-end: 13px;
+    font-size: 12px;
+    line-height: 17px;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .gaip-ai-hook-popover__cat-status-prefix {
     animation: gaip-ai-hook-cat-type .24s steps(4, end) both;
@@ -74,6 +147,11 @@
   .gaip-ai-hook-popover__cat-status-suffix {
     animation: gaip-ai-hook-cat-type .24s steps(4, end) .24s both,
       gaip-ai-hook-cat-type-suffix 3.6s linear .48s infinite;
+  }
+
+  .gaip-ai-hook-popover__loading-tips--typing .gaip-ai-hook-popover__loading-tip-typed.is-fading {
+    opacity: 0;
+    transition: opacity .15s ease-out;
   }
 }
 
