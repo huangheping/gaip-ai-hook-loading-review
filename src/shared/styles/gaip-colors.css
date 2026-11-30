@@ -1,0 +1,18 @@
+/* GAIP palette: primary, auxiliary, text and other source colors. */
+:root {
+  --gaip-palette-ink: #2f3640;
+  --gaip-palette-gold: #d5b980;
+  --gaip-palette-green: #025b52;
+  --gaip-palette-mint: #24d4c9;
+  --gaip-palette-canvas: #f9f9f9;
+  --gaip-palette-warm: #f5f4f2;
+  --gaip-palette-warning: #cf1322;
+  --gaip-palette-white: #ffffff;
+  --gaip-palette-text-100: #2f3640;
+  --gaip-palette-text-65: rgba(47, 54, 64, 0.65);
+  --gaip-palette-text-45: rgba(47, 54, 64, 0.45);
+  --gaip-palette-divider: rgba(47, 54, 64, 0.08);
+  --gaip-palette-divider-16: rgba(47, 54, 64, 0.16);
+  --gaip-palette-card-border: rgba(47, 54, 64, 0.08);
+  --gaip-palette-icon-default: rgba(47, 54, 64, 0.65);
+}

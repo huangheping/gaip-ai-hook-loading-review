@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>AI 挂点等待体验评选</title>
+  <link rel="stylesheet" href="./src/shared/styles/gaip-colors.css">
+  <link rel="stylesheet" href="./src/shared/styles/global-font.css">
+  <link rel="stylesheet" href="./src/components/ai-hook/global-ai-hook.css?v=29b2551e0698">
+  <link rel="stylesheet" href="./src/components/ai-hook/ai-hook-data-lines.css?v=97bd7d978cb0">
+  <link rel="stylesheet" href="./review.css">
+  <script defer src="./src/components/thinking-orbs/thinking-orbs.js"></script>
+  <script defer src="./src/components/ai-hook/global-ai-hook.js?v=7dd98476540a"></script>
+  <script defer src="./review.js"></script>
+</head>
+<body>
+  <main class="review">
+    <header class="review-heading">
+      <h1>AI 挂点等待体验评选</h1>
+      <p>三种方案都模拟同一组推荐问题约 12 秒的等待。体验后，选一个你更喜欢的版本。</p>
+    </header>
+
+    <form class="review-form">
+      <fieldset class="review-versions">
+        <legend class="visually-hidden">选择等待方案</legend>
+        <div class="review-grid">
+          <article class="review-card" data-variant="long">
+            <header class="review-card-heading">
+              <h2>光带</h2>
+              <p>横向流动的光带，搭配轮换提示。</p>
+            </header>
+            <div class="review-stage" data-demo-slot="long"></div>
+            <label class="review-choice">
+              <input type="radio" name="preference" value="long">
+              <span>选择光带</span>
+            </label>
+          </article>
+          <article class="review-card" data-variant="agent">
+            <header class="review-card-heading">
+              <h2>Agent 点阵</h2>
+              <p>在等待文案左侧显示点阵动效。</p>
+            </header>
+            <div class="review-stage" data-demo-slot="agent"></div>
+            <label class="review-choice">
+              <input type="radio" name="preference" value="agent">
+              <span>选择 Agent 点阵</span>
+            </label>
+          </article>
+          <article class="review-card" data-variant="cat">
+            <header class="review-card-heading">
+              <h2>打字猫</h2>
+              <p>打字猫与流线动效，等待文案逐字出现。</p>
+            </header>
+            <div class="review-stage" data-demo-slot="cat"></div>
+            <label class="review-choice">
+              <input type="radio" name="preference" value="cat">
+              <span>选择打字猫</span>
+            </label>
+          </article>
+        </div>
+      </fieldset>
+      <div class="review-actions">
+        <div>
+          <p class="review-instruction">选择保存在当前浏览器，复制后可发到评审群。</p>
+          <p id="review-feedback" role="status"></p>
+        </div>
+        <button type="button" id="copy-preference" disabled>复制选择</button>
+      </div>
+    </form>
+    <p id="demo-feedback" class="visually-hidden" role="status"></p>
+  </main>
+</body>
+</html>

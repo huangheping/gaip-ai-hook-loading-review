@@ -1,0 +1,234 @@
+:root {
+  --review-ink: #24332f;
+  --review-forest: #025b52;
+  --review-muted: #52645d;
+  --review-border: #d8e2dc;
+  --review-paper: #fff;
+  --review-wash: #f4f7f4;
+}
+
+body {
+  margin: 0;
+  background: var(--review-wash);
+  color: var(--review-ink);
+  line-height: 1.55;
+}
+
+.review,
+.review * {
+  box-sizing: border-box;
+}
+
+.review {
+  width: min(100% - 64px, 1212px);
+  margin: 0 auto;
+  padding: clamp(36px, 6.2vw, 82px) 0 48px;
+}
+
+.review-heading {
+  margin-bottom: 28px;
+  padding-bottom: 25px;
+  border-bottom: 1px solid #bdcfc5;
+}
+
+.review-heading h1 {
+  --gaip-global-font-weight: 700;
+  margin: 0 0 10px;
+  color: #153c34;
+  font-size: clamp(30px, 4vw, 53px);
+  line-height: 1.19;
+  letter-spacing: -0.035em;
+}
+
+.review-heading p {
+  max-width: 42em;
+  margin: 0;
+  color: var(--review-muted);
+  font-size: clamp(14px, 1.35vw, 16px);
+}
+
+.review-versions {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 22px);
+}
+
+.review-card {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--review-border);
+  border-radius: 16px;
+  background: var(--review-paper);
+}
+
+.review-card-heading {
+  min-height: 78px;
+  padding: 0 2px 12px;
+}
+
+.review-card-heading h2 {
+  --gaip-global-font-weight: 700;
+  margin: 0 0 4px;
+  font-size: 21px;
+  line-height: 1.35;
+}
+
+.review-card-heading p {
+  margin: 0;
+  color: var(--review-muted);
+  font-size: 14px;
+}
+
+.review-stage {
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  min-height: 266px;
+  padding: 16px 8px;
+  overflow: visible;
+  border: 1px solid #e7ede9;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #f1f6f2 0%, #f8faf8 84%);
+}
+
+.review-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.review-choice input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin: 0;
+  accent-color: var(--review-forest);
+}
+
+.review-choice:hover {
+  background: var(--review-wash);
+}
+
+.review-choice:has(input:checked) {
+  border-color: #9bbeb0;
+  background: #eff7f2;
+  color: var(--review-forest);
+}
+
+.review-choice :focus-visible,
+#copy-preference:focus-visible {
+  outline: 2px solid var(--review-forest);
+  outline-offset: 3px;
+}
+
+.review-actions {
+  display: flex;
+  gap: 14px 28px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-top: 22px;
+  padding: 17px 0 0;
+  border-top: 1px solid #bdcfc5;
+}
+
+.review-actions p {
+  margin: 0;
+  color: var(--review-muted);
+  font-size: 14px;
+}
+
+#review-feedback:not(:empty) {
+  margin-top: 5px;
+  color: var(--review-forest);
+  overflow-wrap: anywhere;
+}
+
+#copy-preference {
+  --gaip-global-font-weight: 700;
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 19px;
+  border: 1px solid var(--review-forest);
+  border-radius: 8px;
+  background: var(--review-forest);
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+#copy-preference:hover:enabled {
+  background: #034a41;
+}
+
+#copy-preference:disabled {
+  border-color: #dce5df;
+  background: #e9efea;
+  color: #596760;
+  cursor: default;
+}
+
+@media (max-width: 1050px) {
+  .review {
+    width: min(100% - 40px, 570px);
+  }
+
+  .review-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .review-card-heading {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 460px) {
+  .review {
+    width: calc(100% - 28px);
+    padding: 32px 0;
+  }
+
+  .review-heading {
+    margin-bottom: 18px;
+    padding-bottom: 17px;
+  }
+
+  .review-card {
+    padding: 12px;
+  }
+
+  .review-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  #copy-preference {
+    align-self: flex-start;
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "repository": "https://github.com/Jakubantalik/Libraries.dev",
+  "component": "https://libraries.dev/orbs",
+  "commit": "387b049ca8fe97b5d72999b5bf61a19ab1ccff81",
+  "package": "thinking-orbs",
+  "version": "0.3.2",
+  "license": "MIT",
+  "retrieved": "2026-11-11",
+  "sourceFiles": [
+    {
+      "path": "packages/thinking-orbs/LICENSE",
+      "url": "https://raw.githubusercontent.com/Jakubantalik/Libraries.dev/387b049ca8fe97b5d72999b5bf61a19ab1ccff81/packages/thinking-orbs/LICENSE",
+      "sha256": "915a283980628a0ca9e7b423ebafc6f3a0fa1e630ff17d34e59034808d92011c"
+    },
+    {
+      "path": "packages/thinking-orbs/src/engine/morph.ts",
+      "url": "https://raw.githubusercontent.com/Jakubantalik/Libraries.dev/387b049ca8fe97b5d72999b5bf61a19ab1ccff81/packages/thinking-orbs/src/engine/morph.ts",
+      "sha256": "d341cb6d9dc6e681c3965a46b7200b211c37136b439d3d86dfc88fd85e9c12d4"
+    },
+    {
+      "path": "packages/thinking-orbs/src/engine/braid.ts",
+      "url": "https://raw.githubusercontent.com/Jakubantalik/Libraries.dev/387b049ca8fe97b5d72999b5bf61a19ab1ccff81/packages/thinking-orbs/src/engine/braid.ts",
+      "sha256": "a0d09442a9162dfa2f16fafb8dc435b88edb0bc9e7011ea6bc558be586ae938b"
+    },
+    {
+      "path": "packages/thinking-orbs/src/engine/core.ts",
+      "url": "https://raw.githubusercontent.com/Jakubantalik/Libraries.dev/387b049ca8fe97b5d72999b5bf61a19ab1ccff81/packages/thinking-orbs/src/engine/core.ts",
+      "sha256": "05aa3d5f24c1c35e5fcfd6c804204f0cab3ca7909a6e9089dee3673cbe28e1cc"
+    },
+    {
+      "path": "packages/thinking-orbs/src/engine/profiles.ts",
+      "url": "https://raw.githubusercontent.com/Jakubantalik/Libraries.dev/387b049ca8fe97b5d72999b5bf61a19ab1ccff81/packages/thinking-orbs/src/engine/profiles.ts",
+      "sha256": "a092bef089437cc7fce681ca6f9af24a831191d77e91814ad6b66cbb1d8fab01"
+    },
+    {
+      "path": "packages/thinking-orbs/src/presets.ts",
+      "url": "https://raw.githubusercontent.com/Jakubantalik/Libraries.dev/387b049ca8fe97b5d72999b5bf61a19ab1ccff81/packages/thinking-orbs/src/presets.ts",
+      "sha256": "a06ab0dea139a735ef9ac212965dc86dc7be60bc3bfd9e3cd9e93b9701faae31"
+    },
+    {
+      "path": "packages/thinking-orbs/src/ThinkingOrb.tsx",
+      "url": "https://raw.githubusercontent.com/Jakubantalik/Libraries.dev/387b049ca8fe97b5d72999b5bf61a19ab1ccff81/packages/thinking-orbs/src/ThinkingOrb.tsx",
+      "sha256": "1c0bdc43869d2758919876f603b19f254e062c275e3869575d6660ec4f2f1bd0"
+    },
+    {
+      "path": "sites/home/src/orbs.tsx",
+      "url": "https://raw.githubusercontent.com/Jakubantalik/Libraries.dev/387b049ca8fe97b5d72999b5bf61a19ab1ccff81/sites/home/src/orbs.tsx",
+      "sha256": "3d38108e116441461975b60161e0863249cb8da16b999a1389f596ce361e5f8c"
+    }
+  ],
+  "adaptedBlocks": {
+    "shaping": "c6ac49caf6d3010815374ae203dd8910b55086bec3d61d672a330ff94206dbfd",
+    "planning": "1263f406ac8f1eaaf9c029e22529a2b65a036ef2413ca9c792b9e1d32f7e7eb3"
+  },
+  "planningMapping": {
+    "label": "Agent planning",
+    "state": "weaving",
+    "mode": "braid",
+    "presetSize": 20,
+    "normalizedLogicalSize": 64,
+    "dotCount": 35
+  },
+  "shapingMapping": {
+    "label": "Agent shaping",
+    "state": "shaping",
+    "mode": "morph",
+    "presetSize": 64,
+    "normalizedLogicalSize": 64,
+    "dotCount": 24
+  }
+}
