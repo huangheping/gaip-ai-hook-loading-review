@@ -8,8 +8,8 @@
     loadingStatusAppearance: 'question-row',
     expandLoadingPanel: true,
     loadingArtwork: {
-      animatedSrc: catAsset + 'loading-cat-typing.webp?v=b13b1e40a5eb',
-      stillSrc: catAsset + 'loading-cat-typing-still.webp?v=529f8f3b4d9f',
+      animatedSrc: catAsset + 'loading-cat-typing.webp?v=75d07d67e372',
+      stillSrc: catAsset + 'loading-cat-typing-still.webp?v=3f51aa47cf57',
     },
   };
   const versions = {
