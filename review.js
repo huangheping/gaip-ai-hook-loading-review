@@ -8,7 +8,7 @@
     loadingStatusAppearance: 'question-row',
     expandLoadingPanel: true,
     loadingArtwork: {
-      animatedSrc: catAsset + 'loading-cat-typing.webp?v=75d07d67e372',
+      animatedSrc: catAsset + 'loading-cat-typing.webp?v=03611f1d1b63',
       stillSrc: catAsset + 'loading-cat-typing-still.webp?v=3f51aa47cf57',
     },
   };
