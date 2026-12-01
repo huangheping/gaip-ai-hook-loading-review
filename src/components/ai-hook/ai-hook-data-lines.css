@@ -149,6 +149,115 @@
   }
 }
 
+.gaip-ai-hook-popover[data-loading="true"][data-loading-tips-presentation="news"] .gaip-ai-hook-popover__title {
+  inset-block-start: -1px;
+  inset-inline-start: -1px;
+}
+
+.gaip-ai-hook-popover[data-loading="true"][data-loading-tips-presentation="news"] .gaip-ai-hook-popover__close {
+  inset-block-start: 11px;
+  inset-inline-end: 12px;
+}
+
+.gaip-ai-hook-popover[data-loading="true"][data-loading-tips-presentation="news"] :is(.gaip-ai-hook-popover__loading-feedback, .gaip-ai-hook-popover__loading-status-row) {
+  min-height: 88px;
+}
+
+.gaip-ai-hook-popover[data-loading="true"][data-loading-tips-presentation="news"] .gaip-ai-hook-popover__status--question-row[data-state="loading"] {
+  inset-block-start: -3px;
+  inset-inline: -1px auto;
+}
+
+.gaip-ai-hook-popover[data-loading="true"][data-loading-tips-presentation="news"] :is(.gaip-ai-hook-popover__cat-status-prefix, .gaip-ai-hook-popover__cat-status-suffix) {
+  animation: none;
+}
+
+.gaip-ai-hook-popover[data-loading="true"][data-loading-tips-presentation="news"] .gaip-ai-hook-popover__loading-tips--typing {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 51px;
+  inset-inline-start: -1px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  width: calc(100% - 126px);
+  min-height: 36px;
+  margin: 0;
+  overflow: hidden;
+  color: rgb(47 54 64 / 65%);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.gaip-ai-hook-popover[data-loading="true"][data-loading-tips-presentation="news"] .gaip-ai-hook-popover__loading-tip-label {
+  --gaip-global-font-weight: 400;
+  margin: 0;
+  font-weight: 400;
+}
+
+.gaip-ai-hook-popover[data-loading="true"][data-loading-tips-presentation="news"] .gaip-ai-hook-popover__cat-artwork:not([hidden]) {
+  /* Match the cropped cat in V2 while displaying the whole 3:2 source canvas. */
+  position: absolute;
+  inset-block-start: 25.62px;
+  inset-inline-end: -11.8px;
+  width: 113.68px;
+  height: 75.79px;
+  margin: 0;
+}
+
+.gaip-ai-hook-popover[data-loading="true"][data-loading-tips-presentation="news"] .gaip-ai-hook-popover__cat-artwork:not([hidden])::before {
+  inset-block: 30.38px auto;
+  inset-inline: auto 12.8px;
+  width: 104px;
+  height: 35px;
+  transform: none;
+}
+
+.gaip-ai-hook-popover[data-loading="true"][data-loading-tips-presentation="news"] .gaip-ai-hook-popover__cat-artwork > img {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 1px;
+  width: 104px;
+  height: auto;
+  transform: none;
+}
+
+@media (max-width: 355px) {
+  /* Give wrapped headlines their own row, then leave space for the picture. */
+  .gaip-ai-hook-popover[data-loading="true"][data-loading-tips-presentation="news"] .gaip-ai-hook-popover__loading-feedback {
+    grid-template-rows: 39px auto auto;
+    min-height: 0;
+    align-content: start;
+  }
+
+  .gaip-ai-hook-popover[data-loading="true"][data-loading-tips-presentation="news"] .gaip-ai-hook-popover__loading-status-row {
+    display: contents;
+  }
+
+  .gaip-ai-hook-popover[data-loading="true"][data-loading-tips-presentation="news"] .gaip-ai-hook-popover__status--question-row[data-state="loading"] {
+    position: relative;
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .gaip-ai-hook-popover[data-loading="true"][data-loading-tips-presentation="news"] .gaip-ai-hook-popover__loading-tips--typing {
+    position: relative;
+    grid-row: 2;
+    inset-block-start: auto;
+    width: 100%;
+    margin-block-start: 12px;
+  }
+
+  .gaip-ai-hook-popover[data-loading="true"][data-loading-tips-presentation="news"] .gaip-ai-hook-popover__cat-artwork:not([hidden]) {
+    position: relative;
+    grid-row: 3;
+    inset: auto;
+    justify-self: end;
+    margin-block: 4px -13.4px;
+    margin-inline-end: -11.8px;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .gaip-ai-hook-popover__cat-status-prefix {
     animation: gaip-ai-hook-cat-type .24s steps(4, end) both;

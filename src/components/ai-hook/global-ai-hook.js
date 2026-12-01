@@ -222,6 +222,11 @@
     if (typeof next.getContent !== 'function') throw new TypeError('AI hook getContent must be a function');
     if (typeof next.onSelect !== 'function') throw new TypeError('AI hook onSelect must be a function');
     if (next.onClose != null && typeof next.onClose !== 'function') throw new TypeError('AI hook onClose must be a function');
+    if (Array.isArray(next.loadingNewsTitles)) {
+      next.loadingNewsTitles = next.loadingNewsTitles
+        .filter(function (title) { return typeof title === 'string' && title.trim(); })
+        .map(function (title) { return title.trim(); });
+    }
     if (next.minLoadingMs === undefined) next.minLoadingMs = 0;
     if (typeof next.minLoadingMs !== 'number' || !Number.isFinite(next.minLoadingMs) || next.minLoadingMs < 0) {
       throw new TypeError('AI hook minLoadingMs must be a non-negative finite number');
@@ -293,7 +298,7 @@
     var right = Math.min(frame.width || window.innerWidth, window.innerWidth - frame.left) - margin;
     var bottom = Math.min(frame.height || window.innerHeight, window.innerHeight - frame.top) - margin;
     var panel = entry.panel;
-    var width = Math.min(352, Math.max(0, right - leftLimit));
+    var width = Math.min(entry.maxWidth, Math.max(0, right - leftLimit));
     panel.style.width = width + 'px';
 
     // Keep the card at its intrinsic height; only the viewport scrolls when the full card cannot fit.
@@ -455,7 +460,11 @@
       var useAgent = presentation === 'agent';
       var useCat = presentation === 'cat';
       var useQuestionRow = useCat && handle.options.loadingStatusAppearance === 'question-row';
-      var useTypingTips = useQuestionRow && handle.options.loadingTipsPresentation === 'typing';
+      var newsTitles = handle.options.loadingNewsTitles;
+      var useNews = useQuestionRow && handle.options.showLoadingTips !== false &&
+        Array.isArray(newsTitles) && newsTitles.length > 0;
+      var useTypingTips = useQuestionRow && (useNews || handle.options.loadingTipsPresentation === 'typing');
+      var typedMessages = useNews ? newsTitles : typedLoadingTips;
       var useFeedback = useAgent || useCat || presentation === 'progress';
       var minLoadingMs = useFeedback ? 0 : handle.options.minLoadingMs;
       var loading = asynchronous || minLoadingMs > 0;
@@ -472,7 +481,7 @@
         ? node('div', 'gaip-ai-hook-popover__loading-tips') : null;
       var entry = {viewport:viewport, panel:panel, content:null, buttons:[], status:status, loading:loading, loadingTimer:null, tipTimer:null,
         shimmerTimers:[], loadingOrb:null, loadingArtwork:null, pending:false, error:'', closed:false, topLayer:false, preferAbove:null,
-        expandLoadingPanel:handle.options.expandLoadingPanel === true, expansion:null};
+        maxWidth:useTypingTips ? 448 : 352, expandLoadingPanel:handle.options.expandLoadingPanel === true, expansion:null};
       panel.id = id; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'false');
       panel.setAttribute('aria-labelledby', id + '-title');
       heading.id = id + '-title';
@@ -498,7 +507,7 @@
         if (tipWindow) {
           tipWindow.setAttribute('aria-live', 'off');
           if (useTypingTips) {
-            panel.setAttribute('data-loading-tips-presentation', 'typing');
+            if (!useNews) panel.setAttribute('data-loading-tips-presentation', 'typing');
             tipWindow.classList.add('gaip-ai-hook-popover__loading-tips--typing');
           }
           loadingFeedback.appendChild(tipWindow);
@@ -528,6 +537,7 @@
         if (useQuestionRow) status.classList.remove('gaip-ai-hook-popover__status--question-row');
         entry.loading = false;
         panel.removeAttribute('aria-busy'); panel.removeAttribute('data-loading');
+        if (useNews) panel.removeAttribute('data-loading-tips-presentation');
         list.removeAttribute('aria-busy');
         heading.removeAttribute('aria-label');
         if (loadingFeedback) {
@@ -592,45 +602,53 @@
         positionRecommendation(entry, button);
       }
       function startTypingTips() {
-        var label = node('span', 'gaip-ai-hook-popover__loading-tip-label', 'Tips:');
+        var label = node('span', 'gaip-ai-hook-popover__loading-tip-label', useNews ? 'News: ' : 'Tips:');
         var body = node('span', 'gaip-ai-hook-popover__loading-tip-typed');
         var accessible = node('span', 'gaip-ai-hook-popover__loading-tip-accessible');
         body.setAttribute('aria-hidden', 'true');
         tipWindow.replaceChildren(label, body, accessible);
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          body.textContent = accessible.textContent = typedLoadingTips[0];
+          body.textContent = accessible.textContent = typedMessages[0];
           return;
         }
         var tipIndex = 0;
+        var startsAt = window.performance.now();
+        var rotates = typedMessages.length > 1 && handle.options.rotateLoadingTips !== false;
+        function schedule(callback, deadline) {
+          entry.tipTimer = window.setTimeout(callback, Math.max(0, Math.ceil(deadline - window.performance.now())));
+        }
         function showTip() {
-          var message = typedLoadingTips[tipIndex];
-          var position = 0;
+          // Keep the cadence when backgrounding or slow frames delay a timer.
+          if (rotates) {
+            var missed = Math.floor((window.performance.now() - startsAt) / loadingTipIntervalMs);
+            if (missed > 0) {
+              startsAt += missed * loadingTipIntervalMs;
+              tipIndex = (tipIndex + missed) % typedMessages.length;
+            }
+          }
+          var message = typedMessages[tipIndex];
+          var characters = Array.from(message);
           body.classList.remove('is-fading');
-          body.textContent = '';
           accessible.textContent = message;
 
-          function scheduleCharacter() {
-            // Round the cumulative time to keep each completed line on the same cadence.
-            var now = Math.round(loadingTipTypingMs * position / message.length);
-            var next = Math.round(loadingTipTypingMs * (position + 1) / message.length);
-            entry.tipTimer = window.setTimeout(typeCharacter, next - now);
-          }
           function typeCharacter() {
-            position += 1;
-            body.textContent = message.slice(0, position);
-            if (position < message.length) {
-              scheduleCharacter();
+            var elapsed = Math.max(0, window.performance.now() - startsAt);
+            var position = Math.min(characters.length, Math.floor(characters.length * elapsed / loadingTipTypingMs));
+            body.textContent = characters.slice(0, position).join('');
+            if (position < characters.length) {
+              var next = Math.ceil(loadingTipTypingMs * (position + 1) / characters.length);
+              schedule(typeCharacter, startsAt + next);
               return;
             }
-            if (handle.options.rotateLoadingTips === false) return;
-            entry.tipTimer = window.setTimeout(fadeTip, loadingTipIntervalMs - loadingTipTypingMs - loadingTipFadeMs);
+            if (rotates) schedule(fadeTip, startsAt + loadingTipIntervalMs - loadingTipFadeMs);
           }
           function fadeTip() {
             body.classList.add('is-fading');
-            tipIndex = (tipIndex + 1) % typedLoadingTips.length;
-            entry.tipTimer = window.setTimeout(showTip, loadingTipFadeMs);
+            tipIndex = (tipIndex + 1) % typedMessages.length;
+            startsAt += loadingTipIntervalMs;
+            schedule(showTip, startsAt);
           }
-          scheduleCharacter();
+          typeCharacter();
         }
         showTip();
       }
@@ -658,6 +676,7 @@
         entry.loading = true;
         entry.error = '';
         panel.setAttribute('data-loading', 'true');
+        if (useNews) panel.setAttribute('data-loading-tips-presentation', 'news');
         if (loadingFeedback) {
           list.setAttribute('aria-busy', 'true');
           var loadingTitle = handle.options.loadingTitle;
@@ -690,7 +709,7 @@
           var catStatusText = node('span', 'gaip-ai-hook-popover__cat-status-text');
           catStatusText.append(
             node('span', 'gaip-ai-hook-popover__cat-status-prefix', '正在准备'),
-            node('span', 'gaip-ai-hook-popover__cat-status-suffix', '推荐问题')
+            node('span', 'gaip-ai-hook-popover__cat-status-suffix', useNews ? '推荐问题…' : '推荐问题')
           );
           status.replaceChildren(sparkle, catStatusText);
         } else status.textContent = loadingFeedback ? '还在准备推荐问题' : loadingMessage;

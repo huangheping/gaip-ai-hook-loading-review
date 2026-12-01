@@ -12,11 +12,19 @@
       stillSrc: catAsset + 'loading-cat-typing-still.webp?v=3f51aa47cf57',
     },
   };
+  const newsTitles = [
+    "企业主传承讨论前置，信托架构更强调治理规则",
+    "港股高股息资产企稳，中等久期债券关注度回升",
+    "海外教育家庭重新评估学费币种与保障安排",
+    "大额保单配置回归家庭流动性管理视角",
+    "海外房产持有成本分化，租金收益测算需更新",
+    "油价波动再度牵动通胀预期，防御资产需求升温",
+  ];
   const versions = {
     long: {name: '光带', settings: {loadingPresentation: 'progress'}},
     agent: {name: 'Agent 点阵', settings: {loadingPresentation: 'agent'}},
     cat: {name: '打字猫', settings: {...catSettings, showLoadingTips: false}},
-    'cat-tips': {name: '打字猫 + Tips', settings: {...catSettings, loadingTipsPresentation: 'typing'}},
+    'cat-news': {name: '打字猫 + News', settings: {...catSettings, loadingNewsTitles: newsTitles}},
   };
 
   const demoFeedback = document.getElementById('demo-feedback');
