@@ -30,12 +30,14 @@
   const demoFeedback = document.getElementById('demo-feedback');
   const delay = (milliseconds) => new Promise(resolve => window.setTimeout(resolve, milliseconds));
   for (const [id, version] of Object.entries(versions)) {
+    const stage = document.querySelector('[data-demo-slot="' + id + '"]');
+    if (!stage) continue;
     const button = hook.create({
       label: '体验约 12 秒加载',
       variant: 'text',
       title,
     });
-    document.querySelector('[data-demo-slot="' + id + '"]').append(button);
+    stage.append(button);
     button.setAttribute('data-ai-hook-loading-example', id);
     button.setAttribute('aria-label', version.name + '，体验约 12 秒加载');
 
@@ -58,8 +60,9 @@
     });
   }
 
-  const radios = [...document.querySelectorAll('input[name="preference"]')];
   const copyButton = document.getElementById('copy-preference');
+  if (!copyButton) return;
+  const radios = [...document.querySelectorAll('input[name="preference"]')];
   const feedback = document.getElementById('review-feedback');
   const storageKey = 'gaip-ai-hook-loading-review.preference';
   let savedPreference;

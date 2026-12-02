@@ -243,3 +243,21 @@ body {
     align-self: flex-start;
   }
 }
+
+.review--single {
+  max-width: 568px;
+}
+
+.review--single .review-heading h1 {
+  margin-bottom: 0;
+}
+
+.review--single .review-stage {
+  min-height: 284px;
+}
+
+@media (min-width: 421px) {
+  .review--single .review-stage > .gaip-ai-hook {
+    margin-inline-start: max(0px, calc((100% - 448px) / 2));
+  }
+}
